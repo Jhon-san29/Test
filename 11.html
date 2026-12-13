@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!--
+=====================================================================
+GUIDE: 11-scratch-invitation.html  (Scratch card style)
+Idea: guests scratch gold foil cards with a finger to reveal the date, place, parents and notes. Photos, video, phone and gift follow below.
+Uses the SAME data-07.js and media.js as the other pages (keep in same folder). Optional fields: groomParents, brideParents, thanks.
+Music starts on the first scratch. Colours: search "GUIDE: COLOURS". Foil text: add  scratch:"..."  inside C.t (optional).
+=====================================================================
+-->
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<title>မင်္ဂလာဆောင်ဖိတ်စာ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;700&family=Noto+Serif+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* GUIDE: COLOURS - page backdrop and card colour */
+:root{--bg1:#4a0f2a;--bg2:#1c0b1f;--card:#fff3d9;--ink:#3a2420;--wine:#7d1f2e;--f:'Noto Sans Myanmar',system-ui,sans-serif;--s:'Noto Serif Myanmar','Noto Sans Myanmar',Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(circle at 50% 0,var(--bg1),var(--bg2) 75%) fixed;color:#fff;font-family:var(--f);line-height:1.9}
+.pg{max-width:480px;margin:0 auto;padding:calc(40px + env(safe-area-inset-top)) 22px 70px;text-align:center}
+.eyebrow{font-size:12px;letter-spacing:.3em;color:#f1c27a}
+h1{font:700 36px/1.5 var(--s);margin:6px 0}h1 i{display:block;font:italic 400 22px Georgia,serif;color:#f1c27a}
+.hint{margin:10px 0 4px;color:#ffd9e2;animation:fade 1.6s infinite alternate}@keyframes fade{to{opacity:.4}}
+h3{font:600 18px var(--s);color:#f1c27a;margin:26px 0 8px}
+h2{font:700 22px/1.6 var(--s);margin:34px 0 10px;color:#f1c27a}
+.sc{position:relative;border-radius:18px;overflow:hidden;background:var(--card);color:var(--ink);min-height:150px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.in{padding:22px 18px}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;transition:opacity .9s}canvas.done{opacity:0;pointer-events:none}
+.par{margin:6px 0 12px}.par small{display:block;font-size:12px;color:#8a6a4a}.par b{display:block;font:600 18px/1.7 var(--s)}
+.ev{margin:10px 0}.ev b{display:block;font:600 19px var(--s);color:var(--wine)}.ev span{color:#6b5448}
+.big{font:600 22px/1.6 var(--s);color:var(--wine)}p{margin:5px 0}
+.btn{display:inline-block;margin-top:10px;padding:11px 26px;border-radius:999px;border:0;background:var(--wine);color:#fff;font:500 16px var(--f);text-decoration:none;cursor:pointer}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px;padding:4px 22px 12px}
+.gal img{flex:0 0 72%;height:300px;object-fit:cover;border-radius:12px;scroll-snap-align:center;border:3px solid #fff}
+video{width:100%;border-radius:14px;background:#000}.cd{padding:16px;border-radius:14px;background:rgba(255,255,255,.14)}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;text-decoration:none;color:#fff;background:rgba(255,255,255,.14);border-radius:14px;padding:10px 16px;margin:8px 0}
+.ct small{display:block;color:#eee;font-size:13px}.ct span+span{flex:none;background:#fff;color:var(--wine);border-radius:999px;padding:6px 16px;font-size:14px}
+.qr{margin-top:12px;background:#fff;color:#333;border-radius:14px;padding:16px}.qr img{width:210px;max-width:100%;display:block;margin:0 auto 8px}
+</style>
+</head>
+<body>
+<audio id="aud" loop></audio>
+<div class="pg" id="pg"></div>
+<script src="data-07.js"></script>
+<script src="media.js"></script>
+<script>if(typeof C==="undefined")document.body.innerHTML="<p style='padding:30px;font:16px sans-serif'>data-07.js not found. Keep it in the same folder as this HTML file.</p>"</script>
+<script>
+const $=id=>document.getElementById(id),T=C.t||{},tel=p=>"tel:"+String(p).replace(/[^\d+]/g,"");
+const mapUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(C.mapQ);
+const par=(l,v)=>v?`<div class="par"><small>${l}</small><b>${v}</b></div>`:"";
+const aud=$("aud");aud.src=C.music;aud.volume=.6;let on=false;
+const play=()=>{if(on)return;aud.play().then(()=>{on=true}).catch(()=>{})};
+document.addEventListener("visibilitychange",()=>{if(on)document.hidden?aud.pause():aud.play().catch(()=>{})});
+document.title=C.groom+" & "+C.bride;
+/* GUIDE: SCRATCH CARDS - each card() below is one scratch card; delete a line to remove it */
+const card=(title,body)=>`<h3>${title}</h3><div class="sc"><div class="in">${body}</div><canvas></canvas></div>`;
+function build(){
+ const P=MEDIA.photos||[];
+ let h=`<span class="eyebrow">${T.inv||""}</span><h1>${C.groom}<i>&amp;</i>${C.bride}</h1><p class="hint">☝ ${T.scratch||"ခြစ်ကြည့်ပါ"}</p>`;
+ h+=card(T.dateL||"",`<div class="big">${C.dateText}</div>`+(C.events||[]).map(e=>`<div class="ev"><b>${e.t}</b><span>${e.tm}</span></div>`).join("")+`<p>${C.timeText||""}</p>`);
+ h+=card(T.placeL||"",`<p><b>${C.venue}</b></p><p>${C.addr}</p><a class="btn" target="_blank" rel="noopener" href="${mapUrl}">${T.openMaps||"Maps"}</a>`);
+ if(C.groomParents||C.brideParents)h+=card(T.inv||"",par(T.groomPL||"သတို့သား၏ မိဘများ",C.groomParents)+par(T.bridePL||"သတို့သမီး၏ မိဘများ",C.brideParents));
+ if((C.notes&&C.notes.length)||C.dress)h+=card(T.dressL||"",(C.notes||[]).map(n=>`<p>${n}</p>`).join("")+(C.dress?`<p><b>${T.dressL}:</b> ${C.dress}</p>`:""));
+ if(P.length)h+=`<h2>${T.photos||""}</h2><div class="gal">${P.map(p=>`<img src="${p}" alt="" loading="lazy" onerror="this.remove()">`).join("")}</div>`;
+ if(C.video)h+=`<h2>${T.video||""}</h2><video controls playsinline preload="auto" src="${C.video}#t=0.1" onerror="this.outerHTML='<div class=cd>${T.noVideo||""}</div>'"></video>`;
+ if(C.contacts&&C.contacts.length)h+=`<h2>${T.phone||""}</h2>`+C.contacts.map(a=>`<a class="ct" href="${tel(a.p)}"><span><b>${a.n}</b><small>${a.p}</small></span><span>${T.call||"Call"}</span></a>`).join("");
+ if(C.gift)h+=`<h2>${T.wallet||""}</h2><div class="qr">${MEDIA.qr?`<img src="${MEDIA.qr}" alt="QR">`:""}<b>${C.gift.name}</b><br>${C.gift.acc}</div>`;
+ h+=`<h2>${T.thanksT||"ကျေးဇူးတင်ရှိပါသည်"}</h2>`+[].concat(C.thanks||"ကျွန်ုပ်တို့၏ မင်္ဂလာပွဲသို့ တက်ရောက်၍ ကောင်းချီးပေးသော ဧည့်သည်တော်အားလုံးကို အထူးကျေးဇူးတင်ရှိပါသည်။").map(t=>`<p>${t}</p>`).join("")+`<p class="big" style="color:#fff;margin-top:16px">${C.groom} &amp; ${C.bride}</p>`;
+ $("pg").innerHTML=h;
+ document.querySelectorAll("video").forEach(v=>{v.onplay=()=>aud.pause();v.onpause=v.onended=()=>{if(on)aud.play().catch(()=>{})}});
+ document.fonts.ready.then(()=>document.querySelectorAll(".sc").forEach(arm));
+}
+/* GUIDE: FOIL - brush size 48, reveals when about half is scratched (0.5) */
+function arm(sc){
+ const cv=sc.querySelector("canvas"),r=sc.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+ cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
+ const g=x.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,"#f6e08a");g.addColorStop(.5,"#c9a24b");g.addColorStop(1,"#e8c872");
+ x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
+ x.fillStyle="rgba(110,70,10,.55)";x.font="600 17px 'Noto Sans Myanmar',sans-serif";x.textAlign="center";x.fillText("✦ "+(T.scratch||"ခြစ်ကြည့်ပါ")+" ✦",r.width/2,r.height/2+6);
+ x.globalCompositeOperation="destination-out";x.lineWidth=48;x.lineCap=x.lineJoin="round";
+ let down=false,lx=0,ly=0,n=0;
+ const pt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ const chk=()=>{const d=x.getImageData(0,0,cv.width,cv.height).data;let c=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]<128)c++}if(c/t>.5)cv.classList.add("done")};
+ cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);play();[lx,ly]=pt(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(lx+.1,ly);x.stroke()};
+ cv.onpointermove=e=>{if(!down)return;const[px,py]=pt(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(px,py);x.stroke();lx=px;ly=py;if(++n%8===0)chk()};
+ cv.onpointerup=cv.onpointercancel=()=>{down=false;chk()};
+}
+MEDIA.ready.then(build);
+</script>
+</body>
+</html>

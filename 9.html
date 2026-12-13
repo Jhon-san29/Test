@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!--
+=====================================================================
+GUIDE: 09-traditional-invitation.html  (Traditional Myanmar style: maroon + gold, opening doors)
+Idea: guests see two ornamental doors with a gold lotus medallion; tap it, the doors slide open and the invitation is revealed (scroll down).
+Uses the SAME data-07.js and media.js as the other invitation pages. Keep this file in the same folder. Edit details in data-07.js only.
+Colours: search "GUIDE: COLOURS". Medallion hint text: add  tap:"..."  inside C.t in data-07.js (optional).
+=====================================================================
+-->
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<title>မင်္ဂလာဆောင်ဖိတ်စာ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;700&family=Noto+Serif+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* GUIDE: COLOURS - maroon = backdrop/headings, gold = lines/ornaments, cream = card */
+:root{--mar:#5e0f1b;--mar2:#8a1c2c;--gold:#c9a24b;--gold2:#f6e08a;--dgold:#8a6a1f;--cream:#fff3d9;--ink:#3a2420;--f:'Noto Sans Myanmar',system-ui,sans-serif;--s:'Noto Serif Myanmar','Noto Sans Myanmar',Georgia,serif;
+--lat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 0L40 20L20 40L0 20Z' fill='none' stroke='%23c9a24b' stroke-opacity='.3'/%3E%3Ccircle cx='20' cy='20' r='2' fill='%23c9a24b' fill-opacity='.4'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--lat),radial-gradient(circle at 50% 0,var(--mar2),var(--mar) 70%);background-attachment:fixed;font-family:var(--f);color:var(--ink);line-height:1.9}
+body.lock{overflow:hidden;height:100svh}
+/* ---------- doors ---------- */
+#doors{position:fixed;inset:0;z-index:20;display:flex}
+#doors .d{flex:1;background:var(--lat),linear-gradient(var(--mar2),var(--mar));border:6px double var(--gold);transition:transform 1.5s cubic-bezier(.7,0,.2,1);position:relative}
+#doors .d::after{content:'';position:absolute;inset:14px;border:1px solid var(--gold);opacity:.7}
+#doors .l{border-right-width:3px}#doors .r{border-left-width:3px}
+#doors.open .l{transform:translateX(-101%)}#doors.open .r{transform:translateX(101%)}
+#doors.open{pointer-events:none}
+.dt{position:absolute;left:0;right:0;top:15%;z-index:3;text-align:center;font:700 30px/1.6 var(--s);pointer-events:none;transition:opacity .5s}
+.dt b{display:block;background:linear-gradient(var(--gold2),var(--gold) 55%,var(--dgold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.dt span{display:block;font:500 18px var(--f);color:var(--gold2);margin-top:8px}
+#med{position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;z-index:4;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,var(--gold2),var(--gold) 55%,var(--dgold));box-shadow:0 0 0 5px var(--mar),0 0 0 7px var(--gold),0 10px 30px rgba(0,0,0,.5);animation:pulse 2.2s ease-in-out infinite;transition:transform .5s,opacity .5s}
+#med svg{width:62px}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#doors.open #med{animation:none;transform:scale(1.6);opacity:0}
+#doors.open .dt,#doors.open .hint{opacity:0}
+.hint{position:absolute;left:0;right:0;bottom:16%;z-index:3;text-align:center;color:var(--gold2);font-size:14px;animation:fade 2s infinite alternate;transition:opacity .5s}
+@keyframes fade{to{opacity:.35}}
+/* ---------- invitation ---------- */
+.wrap{padding:26px 14px 50px}
+.card{max-width:480px;margin:0 auto;background:var(--cream);border:4px double var(--gold);outline:1px solid var(--dgold);outline-offset:3px;box-shadow:0 20px 50px rgba(0,0,0,.5);padding:34px 24px 40px;text-align:center;position:relative}
+.card::before{content:'';position:absolute;inset:7px;border:1px solid var(--gold);pointer-events:none}
+.eyebrow{font:500 12px var(--f);letter-spacing:.3em;color:var(--dgold)}
+h1{font:700 32px/1.6 var(--s);color:var(--mar);margin:4px 0}
+.amp{display:block;font:italic 400 22px Georgia,serif;color:var(--gold)}
+.big{font:600 22px/1.6 var(--s);color:var(--ink)}
+.arch{width:76%;aspect-ratio:3/4;margin:24px auto 4px;border-radius:999px 999px 6px 6px;overflow:hidden;border:5px double var(--gold);box-shadow:0 10px 24px rgba(60,20,10,.3);background:#e8d7b0}
+.arch img{width:100%;height:100%;object-fit:cover;display:block}
+.dv{margin:30px auto 14px;display:flex;justify-content:center}.dv svg{width:130px}
+h2{font:700 21px/1.6 var(--s);color:var(--mar);margin:0 0 6px}
+.ev{margin:12px 0}.ev b{display:block;font-weight:600;color:var(--mar)}.ev span{color:#6b5448;font-size:15px}
+p{margin:6px 0}
+.btn{display:inline-block;border:1px solid var(--gold);background:linear-gradient(var(--mar2),var(--mar));color:var(--gold2);border-radius:999px;padding:11px 26px;font:500 16px var(--f);text-decoration:none;cursor:pointer;margin-top:10px}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -24px;padding:4px 24px 12px}
+.gal img{flex:0 0 72%;height:300px;object-fit:cover;border-radius:6px;scroll-snap-align:center;border:3px double var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+video{width:100%;border-radius:8px;background:#000;border:3px double var(--gold)}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--gold);border-radius:10px;padding:10px 14px;margin:8px 0}
+.ct small{display:block;color:#8a7a6c}
+.ct span+span{flex:none;background:var(--mar);color:var(--gold2);border-radius:999px;padding:6px 16px;font-size:14px}
+.qr{margin-top:14px;background:#fff;border:1px solid var(--gold);border-radius:10px;padding:16px}.qr img{width:210px;max-width:100%;display:block;margin:0 auto 10px}
+.par{margin-top:14px}.par small{display:block;color:#8a6a4a;font-size:12px;letter-spacing:.08em}.par b{display:block;font-weight:600;font-size:16px;margin-bottom:8px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .8s,transform .8s}.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body class="lock">
+<audio id="aud" loop></audio>
+<div id="doors">
+ <div class="d l"></div><div class="d r"></div>
+ <div class="dt" id="dt"></div>
+ <button id="med" aria-label="Open invitation"><svg viewBox="0 0 60 60" fill="#5e0f1b"><path d="M30 6c-6 8-9 15-9 21 5 0 8-2 9-5 1 3 4 5 9 5 0-6-3-13-9-21z"/><path d="M8 24c5 1 10 5 12 11 2 4 5 7 10 7s8-3 10-7c2-6 7-10 12-11-1 11-7 22-22 22S9 35 8 24z" fill-opacity=".85"/><path d="M12 50h36v3H12z"/></svg></button>
+ <div class="hint" id="hint"></div>
+</div>
+<div class="wrap"><div class="card" id="card"></div></div>
+<script src="data-07.js"></script>
+<script src="media.js"></script>
+<script>if(typeof C==="undefined")document.body.innerHTML="<p style='padding:30px;font:16px sans-serif;color:#fff'>data-07.js not found. Keep it in the same folder as this HTML file.</p>"</script>
+<script>
+const $=id=>document.getElementById(id),T=C.t||{};
+const tel=p=>"tel:"+String(p).replace(/[^\d+]/g,"");
+document.title=C.groom+" & "+C.bride;
+$("dt").innerHTML=`<b>${T.inv||""}</b><span>${C.groom} &amp; ${C.bride}</span>`;
+$("hint").textContent=T.tap||"ဖိတ်စာဖွင့်ရန် ပန်းတံဆိပ်ကို နှိပ်ပါ";
+MEDIA.ready.then(()=>{if(MEDIA.bg)document.documentElement.style.setProperty("--wp",`url("${MEDIA.bg}")`);build()});
+
+/* GUIDE: CARD - the invitation content. Remove a block here to remove that section. */
+const LOTUS='<svg viewBox="0 0 120 24"><g fill="none" stroke="#b8924a" stroke-width="1.4"><path d="M0 12h40M80 12h40"/><path d="M60 3c-6 4-8 9-8 12 4 0 7-1 8-3 1 2 4 3 8 3 0-3-2-8-8-12z" fill="#c9a24b" fill-opacity=".35"/><path d="M60 21c-9-1-14-5-16-9M60 21c9-1 14-5 16-9"/></g></svg>';
+const sec=(title,body)=>`<div class="rv"><div class="dv">${LOTUS}</div>${title?`<h2>${title}</h2>`:""}${body}</div>`;
+const par=(l,v)=>v?`<div class="par"><small>${l}</small><b>${v}</b></div>`:"";
+const parents=()=>par(T.groomPL||"သတို့သား၏ မိဘများ",C.groomParents)+par(T.bridePL||"သတို့သမီး၏ မိဘများ",C.brideParents);
+const thanks=()=>sec(T.thanksT||"ကျေးဇူးတင်ရှိပါသည်",[].concat(C.thanks||"ကျွန်ုပ်တို့၏ မင်္ဂလာပွဲသို့ တက်ရောက်၍ ကောင်းချီးပေးသော ဧည့်သည်တော်အားလုံးကို အထူးကျေးဇူးတင်ရှိပါသည်။").map(t=>`<p>${t}</p>`).join(""));
+function build(){
+ const P=MEDIA.photos||[],mapUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(C.mapQ);
+ let h=`<div class="rv"><span class="eyebrow">${T.inv||""}</span><h1>${C.groom}<span class="amp">&amp;</span>${C.bride}</h1><div class="big">${C.dateText}</div>${parents()}</div>`;
+ if(P[0])h+=`<div class="arch rv"><img src="${P[0]}" alt="" onerror="this.parentNode.remove()"></div>`;
+ h+=sec(T.dateL,(C.events||[]).map(e=>`<div class="ev"><b>${e.t}</b><span>${e.tm}</span></div>`).join("")+`<p>${C.timeText||""}</p>`);
+ h+=sec(T.placeL,`<p><b>${C.venue}</b><br>${C.addr}</p><a class="btn" target="_blank" rel="noopener" href="${mapUrl}">${T.openMaps||"Maps"}</a>`);
+ h+=sec(T.inv,(C.notes||[]).map(n=>`<p>${n}</p>`).join("")+(C.dress?`<p><b>${T.dressL}:</b> ${C.dress}</p>`:""));
+ if(P.length)h+=sec(T.photos,`<div class="gal">${P.map(p=>`<img src="${p}" alt="" loading="lazy" onerror="this.remove()">`).join("")}</div>`);
+ if(C.video)h+=sec(T.video,`<video controls playsinline preload="metadata" src="${C.video}" onerror="this.parentNode.parentNode.remove()"></video>`);
+ if(C.contacts&&C.contacts.length)h+=sec(T.phone,C.contacts.map(a=>`<a class="ct" href="${tel(a.p)}"><span><b>${a.n}</b><small>${a.p}</small></span><span>${T.call||"Call"}</span></a>`).join(""));
+ if(C.gift)h+=sec(T.wallet,`<button class="btn" id="gb" type="button">${C.gift.title}</button><div class="qr" id="gq" hidden>${MEDIA.qr?`<img src="${MEDIA.qr}" alt="QR">`:`<p>${T.noQr||""}</p>`}<b>${C.gift.name}</b><br>${C.gift.acc}</div>`);
+ h+=thanks();
+ h+=`<div class="rv"><div class="dv">${LOTUS}</div><h2>${C.groom} &amp; ${C.bride}</h2></div>`;
+ $("card").innerHTML=h;
+ const gb=$("gb");if(gb)gb.onclick=()=>{$("gq").hidden=!$("gq").hidden};
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+ document.querySelectorAll(".rv").forEach(n=>io.observe(n));
+}
+/* GUIDE: OPEN - tap the medallion: doors slide open (1.5s), music starts, page unlocks */
+$("med").onclick=()=>{const d=$("doors");if(d.classList.contains("open"))return;d.classList.add("open");play();document.body.classList.remove("lock");setTimeout(()=>d.remove(),1700)};
+/* GUIDE: BACKGROUND MUSIC - no visible player. Starts when the medallion is tapped. Volume: change 0.6 (0 silent to 1 full) */
+const aud=$("aud");aud.src=C.music;aud.volume=.6;let on=false;
+const play=()=>aud.play().then(()=>{on=true}).catch(()=>{});
+document.addEventListener("visibilitychange",()=>{if(!on)return;document.hidden?aud.pause():aud.play().catch(()=>{})});
+</script>
+</body>
+</html>

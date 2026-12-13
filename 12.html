@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!--
+=====================================================================
+GUIDE: 12-lantern-invitation.html  (Night sky + glowing lanterns, Tazaungdaing style)
+Idea: a starry night sky with floating lanterns. Tap a lantern and its details slide up (date, place, parents, notes, photos, video, phone, gift, thanks).
+Uses the SAME data-07.js and media.js (keep in same folder). Optional fields: groomParents, brideParents, thanks.
+Music starts on the first lantern tap. Lantern colours: search "GUIDE: LANTERNS". Sky colours: search "GUIDE: COLOURS".
+=====================================================================
+-->
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<title>မင်္ဂလာဆောင်ဖိတ်စာ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;700&family=Noto+Serif+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* GUIDE: COLOURS - sky gradient and sheet colour */
+:root{--sky1:#0b1033;--sky2:#2a1546;--sky3:#6b2b4f;--card:#fff3d9;--ink:#3a2420;--wine:#7d1f2e;--f:'Noto Sans Myanmar',system-ui,sans-serif;--s:'Noto Serif Myanmar','Noto Sans Myanmar',Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100svh;background:linear-gradient(var(--sky1),var(--sky2) 55%,var(--sky3)) fixed;color:#fff;font-family:var(--f);line-height:1.8;overflow-x:hidden}
+.st{position:fixed;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}
+.moon{position:fixed;top:calc(24px + env(safe-area-inset-top));right:26px;width:46px;height:46px;border-radius:50%;background:#fff6d8;box-shadow:0 0 30px 10px rgba(255,240,190,.35)}
+.hd{position:relative;text-align:center;padding:calc(60px + env(safe-area-inset-top)) 20px 6px}
+.eyebrow{font-size:12px;letter-spacing:.3em;color:#f6c978}
+h1{font:700 34px/1.5 var(--s);margin:6px 0}h1 i{display:block;font:italic 400 22px Georgia,serif;color:#f6c978}
+.hint{color:#ffd9b0;font-size:14px;animation:fade 2s infinite alternate}@keyframes fade{to{opacity:.4}}
+/* GUIDE: LANTERNS - colours are set per lantern in the LANT list in the script below */
+.sky{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:34px 10px;max-width:420px;margin:0 auto;padding:30px 24px 80px}
+.sky>:nth-child(even){margin-top:48px}
+.ln{position:relative;width:96px;height:124px;margin:0 auto;border:0;background:none;cursor:pointer;animation:bob 4.5s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes bob{50%{transform:translateY(-14px)}}
+.ln i{position:absolute;inset:14px 0;border-radius:44% 44% 38% 38%;background:radial-gradient(circle at 50% 55%,#fff6c8,var(--c) 72%);box-shadow:0 0 30px 9px var(--g),inset 0 0 18px rgba(255,255,255,.5)}
+.ln::before,.ln::after{content:'';position:absolute;left:24%;right:24%;height:14px;border-radius:3px;background:#5a2a10}
+.ln::before{top:0}.ln::after{bottom:0}
+.ln span{position:absolute;inset:14px 8px;display:grid;place-items:center;text-align:center;font:700 14px/1.35 var(--f);color:#5a1d0b}
+.ln.seen i{filter:brightness(.82) saturate(.8)}
+/* sheet */
+#bk{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .4s;z-index:19}#bk.on{opacity:1;pointer-events:auto}
+#sh{position:fixed;left:0;right:0;bottom:0;z-index:20;max-height:84svh;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:24px 22px calc(40px + env(safe-area-inset-bottom));text-align:center;transform:translateY(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1);max-width:520px;margin:0 auto}
+#sh.on{transform:none}
+#x{position:absolute;top:10px;right:14px;border:0;background:none;font-size:26px;color:#8a6a4a;cursor:pointer}
+#sh h2{font:700 22px/1.6 var(--s);color:var(--wine);margin:0 0 8px}
+.par{margin:6px 0 12px}.par small{display:block;font-size:12px;color:#8a6a4a}.par b{display:block;font:600 18px/1.7 var(--s)}
+.ev{margin:10px 0}.ev b{display:block;font:600 19px var(--s);color:var(--wine)}.ev span{color:#6b5448}
+.big{font:600 21px/1.6 var(--s)}p{margin:5px 0}
+.btn{display:inline-block;margin-top:10px;padding:11px 26px;border-radius:999px;border:0;background:var(--wine);color:#fff;font:500 16px var(--f);text-decoration:none;cursor:pointer}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -22px;padding:4px 22px 12px}
+.gal img{flex:0 0 78%;height:280px;object-fit:cover;border-radius:12px;scroll-snap-align:center;border:3px solid #fff}
+video{width:100%;border-radius:14px;background:#000}.cd{padding:16px;border-radius:14px;background:#eadfc4}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;text-decoration:none;color:inherit;background:#fff;border-radius:14px;padding:10px 16px;margin:8px 0}
+.ct small{display:block;color:#8a7a6c;font-size:13px}.ct span+span{flex:none;background:var(--wine);color:#fff;border-radius:999px;padding:6px 16px;font-size:14px}
+.qr{background:#fff;border-radius:14px;padding:16px}.qr img{width:210px;max-width:100%;display:block;margin:0 auto 8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<audio id="aud" loop></audio>
+<div class="moon"></div>
+<div class="hd"><span class="eyebrow" id="ey"></span><h1 id="nm"></h1><div class="hint" id="ht"></div></div>
+<div class="sky" id="sky"></div>
+<div id="bk"></div>
+<div id="sh"><button id="x" aria-label="Close">×</button><div id="sb"></div></div>
+<script src="data-07.js"></script>
+<script src="media.js"></script>
+<script>if(typeof C==="undefined")document.body.innerHTML="<p style='padding:30px;font:16px sans-serif'>data-07.js not found. Keep it in the same folder as this HTML file.</p>"</script>
+<script>
+const $=id=>document.getElementById(id),T=C.t||{},tel=p=>"tel:"+String(p).replace(/[^\d+]/g,"");
+const mapUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(C.mapQ);
+const par=(l,v)=>v?`<div class="par"><small>${l}</small><b>${v}</b></div>`:"";
+const aud=$("aud");aud.src=C.music;aud.volume=.6;let on=false;
+const play=()=>{if(on)return;aud.play().then(()=>{on=true}).catch(()=>{})};
+const resume=()=>{if(on)aud.play().catch(()=>{})};
+document.addEventListener("visibilitychange",()=>{if(on)document.hidden?aud.pause():aud.play().catch(()=>{})});
+document.title=C.groom+" & "+C.bride;
+$("ey").textContent=T.inv||"";$("nm").innerHTML=`${C.groom}<i>&amp;</i>${C.bride}`;$("ht").textContent="✦ "+(T.tap||"ဆီမီးအိမ်များကို နှိပ်ပါ")+" ✦";
+for(let i=0;i<70;i++){const s=document.createElement("div"),z=Math.random()*2+1;s.className="st";s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${z}px;height:${z}px;animation-delay:${Math.random()*3}s`;document.body.prepend(s)}
+const P=()=>MEDIA.photos||[];
+/* GUIDE: LANTERNS - each entry = one lantern: [label, colour, glow, content builder]. Delete an entry to remove that lantern. */
+const LANT=[
+ [()=>T.dateL,"#ffb347","rgba(255,170,60,.55)",()=>`<div class="big">${C.dateText}</div>`+(C.events||[]).map(e=>`<div class="ev"><b>${e.t}</b><span>${e.tm}</span></div>`).join("")+`<p>${C.timeText||""}</p>`],
+ [()=>T.placeL,"#ff7a5c","rgba(255,110,80,.55)",()=>`<p><b>${C.venue}</b></p><p>${C.addr}</p><a class="btn" target="_blank" rel="noopener" href="${mapUrl}">${T.openMaps||"Maps"}</a>`],
+ [()=>T.groomPL?"မိဘများ":"မိဘများ","#ff9bb0","rgba(255,120,160,.5)",()=>par(T.groomPL||"သတို့သား၏ မိဘများ",C.groomParents)+par(T.bridePL||"သတို့သမီး၏ မိဘများ",C.brideParents),()=>C.groomParents||C.brideParents],
+ [()=>T.dressL,"#ffd166","rgba(255,210,100,.55)",()=>(C.notes||[]).map(n=>`<p>${n}</p>`).join("")+(C.dress?`<p><b>${T.dressL}:</b> ${C.dress}</p>`:""),()=>(C.notes&&C.notes.length)||C.dress],
+ [()=>T.photos,"#e98cff","rgba(220,120,255,.5)",()=>`<div class="gal">${P().map(p=>`<img src="${p}" alt="" loading="lazy" onerror="this.remove()">`).join("")}</div>`,()=>P().length],
+ [()=>T.video,"#7fd6ff","rgba(100,200,255,.5)",()=>`<video controls playsinline preload="auto" src="${C.video}#t=0.1" onerror="this.outerHTML='<div class=cd>${T.noVideo||""}</div>'"></video>`,()=>C.video],
+ [()=>T.phone,"#8be3a1","rgba(110,230,150,.5)",()=>C.contacts.map(a=>`<a class="ct" href="${tel(a.p)}"><span><b>${a.n}</b><small>${a.p}</small></span><span>${T.call||"Call"}</span></a>`).join(""),()=>C.contacts&&C.contacts.length],
+ [()=>T.wallet,"#ffc2e0","rgba(255,170,215,.5)",()=>`<div class="qr">${MEDIA.qr?`<img src="${MEDIA.qr}" alt="QR">`:`<p>${T.noQr||""}</p>`}<b>${C.gift.name}</b><br>${C.gift.acc}</div>`,()=>C.gift],
+ [()=>T.thanksT||"ကျေးဇူးတင်ရှိပါသည်","#ffe27a","rgba(255,225,110,.6)",()=>[].concat(C.thanks||"ကျွန်ုပ်တို့၏ မင်္ဂလာပွဲသို့ တက်ရောက်၍ ကောင်းချီးပေးသော ဧည့်သည်တော်အားလုံးကို အထူးကျေးဇူးတင်ရှိပါသည်။").map(t=>`<p>${t}</p>`).join("")+`<p class="big" style="margin-top:14px">${C.groom} &amp; ${C.bride}</p>`]
+];
+const items=[];
+MEDIA.ready.then(()=>{
+ LANT.forEach(l=>{if(l[4]&&!l[4]())return;items.push(l)});
+ $("sky").innerHTML=items.map((l,i)=>`<button class="ln" data-i="${i}" style="--c:${l[1]};--g:${l[2]};--d:${(i*.7)%4}s"><i></i><span>${l[0]()||""}</span></button>`).join("");
+});
+$("sky").onclick=e=>{const b=e.target.closest(".ln");if(!b)return;play();b.classList.add("seen");const l=items[b.dataset.i];
+ $("sb").innerHTML=`<h2>${l[0]()||""}</h2>`+l[3]();
+ $("sb").querySelectorAll("video").forEach(v=>{v.onplay=()=>aud.pause();v.onpause=v.onended=resume});
+ $("sh").classList.add("on");$("bk").classList.add("on");$("sh").scrollTop=0};
+const shut=()=>{$("sh").classList.remove("on");$("bk").classList.remove("on");setTimeout(()=>{$("sb").innerHTML="";resume()},500)};
+$("x").onclick=$("bk").onclick=shut;
+</script>
+</body>
+</html>

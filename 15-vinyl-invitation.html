@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<!--
+=====================================================================
+GUIDE: 15-vinyl-invitation.html  (Vinyl record player style)
+Idea: guests see an album sleeve, tap it, the record drops onto a turntable, the arm swings in and your music plays.
+The invitation details are the "tracklist": tap a track (date, place, parents, notes, photos, video, phone, gift, thanks) to open it.
+Tap the spinning record to pause / play the music. Uses the SAME data-07.js and media.js (keep in same folder).
+Optional fields: groomParents, brideParents, thanks. Colours: search "GUIDE: COLOURS". Tracks: search "GUIDE: TRACKS".
+=====================================================================
+-->
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<title>မင်္ဂလာဆောင်ဖိတ်စာ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;700&family=Noto+Serif+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* GUIDE: COLOURS - wood = turntable, paper = tracklist card, accent = highlights */
+:root{--bg1:#3b2418;--bg2:#160d09;--wood:#6b4328;--paper:#f6ead2;--ink:#3a2a1e;--accent:#c0392b;--gold:#e0b050;--f:'Noto Sans Myanmar',system-ui,sans-serif;--s:'Noto Serif Myanmar','Noto Sans Myanmar',Georgia,serif;--m:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100svh;background:radial-gradient(circle at 50% 0,var(--bg1),var(--bg2) 75%) fixed;color:#fff;font-family:var(--f);line-height:1.8}
+/* sleeve */
+#sl{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(circle at 50% 30%,var(--bg1),var(--bg2));transition:opacity .8s,transform .8s}
+#sl.gone{opacity:0;transform:translateY(40px);pointer-events:none}
+.cv{position:relative;width:min(78vw,320px);aspect-ratio:1;border:0;padding:0;cursor:pointer;background:none;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.cv .disc{position:absolute;top:4%;right:-14%;width:92%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1d1d1d 2px 4px)}
+.cv .disc::after{content:'';position:absolute;inset:34%;border-radius:50%;background:var(--accent)}
+.cv .art{position:absolute;inset:0;background:var(--cvbg,linear-gradient(150deg,#7d1f2e,#c0392b)) center/cover;box-shadow:0 18px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;justify-content:flex-end;text-align:left;padding:16px;color:#fff}
+.cv .art::before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.75))}
+.cv .art>*{position:relative}.cv small{font:600 11px var(--m);letter-spacing:.2em;color:var(--gold)}
+.cv h1{font:700 26px/1.4 var(--s);margin:2px 0}.cv h1 i{font:italic 400 18px Georgia,serif;color:var(--gold);margin:0 6px}
+.cv p{margin:0;font-size:14px;opacity:.9}
+.hint{font-size:14px;color:#d8c3a5;animation:fade 2s infinite alternate}@keyframes fade{to{opacity:.35}}
+/* turntable */
+#mn{max-width:480px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 16px 70px}
+#dk{position:relative;background:linear-gradient(145deg,var(--wood),#432a18);border-radius:18px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.08);opacity:0;transform:translateY(-14px);transition:opacity .8s .3s,transform .8s .3s}
+body.on #dk{opacity:1;transform:none}
+#pl{position:relative;width:86%;aspect-ratio:1;border-radius:50%;background:#222;padding:3%;cursor:pointer;box-shadow:0 0 0 4px #111}
+.vi{position:relative;width:100%;height:100%;border-radius:50%;background:repeating-radial-gradient(circle,#0e0e0e 0 2px,#1b1b1b 2px 4px);animation:spin 3.2s linear infinite;animation-play-state:paused;display:grid;place-items:center}
+.vi::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(255,255,255,.12),transparent 22%,rgba(255,255,255,.12) 50%,transparent 72%,rgba(255,255,255,.12))}
+body.play .vi{animation-play-state:running}@keyframes spin{to{transform:rotate(360deg)}}
+.lb{position:relative;z-index:1;width:36%;aspect-ratio:1;border-radius:50%;background:var(--lbg,var(--accent)) center/cover;border:3px solid rgba(255,255,255,.25)}
+.lb::after{content:'';position:absolute;left:50%;top:50%;width:8%;aspect-ratio:1;margin:-4% 0 0 -4%;border-radius:50%;background:#e9dcc2}
+#ar{position:absolute;top:7%;right:7%;width:7px;height:62%;background:linear-gradient(90deg,#ddd,#888);border-radius:4px;transform-origin:50% 6px;transform:rotate(-4deg);transition:transform 1.2s cubic-bezier(.4,0,.2,1) .6s;pointer-events:none}
+#ar::before{content:'';position:absolute;top:-6px;left:-7px;width:20px;height:20px;border-radius:50%;background:#bbb;box-shadow:0 2px 4px #0006}
+#ar::after{content:'';position:absolute;bottom:-8px;left:-4px;width:15px;height:18px;background:#222;border-radius:2px}
+body.on #ar{transform:rotate(24deg)}body.on:not(.play) #ar{transform:rotate(8deg);transition-delay:0s}
+.np{margin:10px 0 0;text-align:center;font:600 12px var(--m);letter-spacing:.15em;color:var(--gold)}
+.np small{display:block;color:#bba98a;font:400 12px var(--f);letter-spacing:0}
+/* tracklist */
+.tl{margin-top:22px;background:var(--paper);color:var(--ink);border-radius:14px;padding:6px 16px 10px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.tl h2{font:700 12px var(--m);letter-spacing:.3em;color:var(--accent);margin:14px 0 4px}
+.tr{border-top:1px dashed #cdb98e}.tr:first-of-type{border-top:0}
+.th{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:12px 0;font:600 17px var(--s);color:var(--ink);text-align:left;cursor:pointer}
+.th b{font:600 13px var(--m);color:var(--accent);flex:none}.th span{flex:1}.th i{font-style:normal;color:#9a8460;transition:transform .3s}
+.tr.open .th i{transform:rotate(90deg)}
+.tb{display:none;text-align:center;padding:2px 0 16px}.tr.open .tb{display:block}
+.par{margin:6px 0 12px}.par small{display:block;font-size:12px;color:#8a7352}.par b{display:block;font:600 18px/1.7 var(--s)}
+.ev{margin:8px 0}.ev b{display:block;font:600 18px var(--s);color:var(--accent)}.ev span{color:#6b5a44}
+.big{font:600 20px/1.6 var(--s)}p{margin:5px 0}
+.btn{display:inline-block;margin-top:10px;padding:10px 24px;border-radius:999px;border:0;background:var(--accent);color:#fff;font:500 16px var(--f);text-decoration:none;cursor:pointer}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 10px}
+.gal img{flex:0 0 78%;height:260px;object-fit:cover;scroll-snap-align:center;border-radius:6px;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+video{width:100%;border-radius:8px;background:#000}.cd{padding:14px;border:1px dashed #9a8460}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;text-decoration:none;color:inherit;background:#fff;border-radius:10px;padding:8px 12px;margin:7px 0}
+.ct small{display:block;color:#8a7a6c;font-size:13px}.ct span+span{flex:none;background:var(--accent);color:#fff;border-radius:999px;padding:4px 14px;font-size:14px}
+.qr{background:#fff;border-radius:10px;padding:14px}.qr img{width:200px;max-width:100%;display:block;margin:0 auto 8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<audio id="aud" loop></audio>
+<div id="sl">
+ <button class="cv" id="cv" aria-label="Play"><div class="disc"></div><div class="art"><small id="ey"></small><h1 id="nm"></h1><p id="dt"></p></div></button>
+ <div class="hint" id="hn"></div>
+</div>
+<div id="mn">
+ <div id="dk"><div id="pl"><div class="vi"><div class="lb" id="lb"></div></div></div><div id="ar"></div></div>
+ <div class="np" id="np"></div>
+ <div class="tl" id="tl"></div>
+</div>
+<script src="data-07.js"></script>
+<script src="media.js"></script>
+<script>if(typeof C==="undefined")document.body.innerHTML="<p style='padding:30px;font:16px sans-serif'>data-07.js not found. Keep it in the same folder as this HTML file.</p>"</script>
+<script>
+const $=id=>document.getElementById(id),T=C.t||{},tel=p=>"tel:"+String(p).replace(/[^\d+]/g,"");
+const mapUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(C.mapQ);
+const par=(l,v)=>v?`<div class="par"><small>${l}</small><b>${v}</b></div>`:"";
+const aud=$("aud");aud.src=C.music;aud.volume=.6;let on=false,userPaused=false;
+document.title=C.groom+" & "+C.bride;
+$("ey").textContent=(T.inv||"")+" · SIDE A";$("nm").innerHTML=`${C.groom}<i>&amp;</i>${C.bride}`;$("dt").textContent=C.dateText;
+$("hn").textContent=T.tap||"ဓာတ်ပြားကို နှိပ်ပြီး ဖွင့်ပါ";
+/* sync visuals with the music */
+const np=()=>{$("np").innerHTML=aud.paused?`❚❚ PAUSED<small>${T.resume||"ဓာတ်ပြားကို နှိပ်ရင် ဆက်ဖွင့်မယ်"}</small>`:`♪ NOW PLAYING<small>${T.pause||"ဓာတ်ပြားကို နှိပ်ရင် ခဏရပ်မယ်"}</small>`};
+aud.onplay=()=>{document.body.classList.add("play");np()};aud.onpause=()=>{document.body.classList.remove("play");np()};
+const resume=()=>{if(on&&!userPaused)aud.play().catch(()=>{})};
+document.addEventListener("visibilitychange",()=>{if(!on)return;document.hidden?aud.pause():resume()});
+$("pl").onclick=()=>{if(aud.paused){userPaused=false;aud.play().catch(()=>{})}else{userPaused=true;aud.pause()}};
+$("cv").onclick=()=>{$("sl").classList.add("gone");document.body.classList.add("on");aud.play().then(()=>{on=true}).catch(()=>{on=true})};
+/* GUIDE: TRACKS - each entry = one track: [title, content builder, optional "show only if" test]. Delete an entry to remove that track. */
+const P=()=>MEDIA.photos||[];
+const TR=[
+ [()=>T.dateL,()=>`<div class="big">${C.dateText}</div>`+(C.events||[]).map(e=>`<div class="ev"><b>${e.t}</b><span>${e.tm}</span></div>`).join("")+`<p>${C.timeText||""}</p>`],
+ [()=>T.placeL,()=>`<p><b>${C.venue}</b></p><p>${C.addr}</p><a class="btn" target="_blank" rel="noopener" href="${mapUrl}">${T.openMaps||"Maps"}</a>`],
+ [()=>"မိဘများ",()=>par(T.groomPL||"သတို့သား၏ မိဘများ",C.groomParents)+par(T.bridePL||"သတို့သမီး၏ မိဘများ",C.brideParents),()=>C.groomParents||C.brideParents],
+ [()=>T.dressL,()=>(C.notes||[]).map(n=>`<p>${n}</p>`).join("")+(C.dress?`<p><b>${T.dressL}:</b> ${C.dress}</p>`:""),()=>(C.notes&&C.notes.length)||C.dress],
+ [()=>T.photos,()=>`<div class="gal">${P().map(p=>`<img src="${p}" alt="" loading="lazy" onerror="this.remove()">`).join("")}</div>`,()=>P().length],
+ [()=>T.video,()=>`<video controls playsinline preload="auto" src="${C.video}#t=0.1" onerror="this.outerHTML='<div class=cd>${T.noVideo||""}</div>'"></video>`,()=>C.video],
+ [()=>T.phone,()=>C.contacts.map(a=>`<a class="ct" href="${tel(a.p)}"><span><b>${a.n}</b><small>${a.p}</small></span><span>${T.call||"Call"}</span></a>`).join(""),()=>C.contacts&&C.contacts.length],
+ [()=>T.wallet,()=>`<div class="qr">${MEDIA.qr?`<img src="${MEDIA.qr}" alt="QR">`:""}<b>${C.gift.name}</b><br>${C.gift.acc}</div>`,()=>C.gift],
+ [()=>T.thanksT||"ကျေးဇူးတင်ရှိပါသည်",()=>[].concat(C.thanks||"ကျွန်ုပ်တို့၏ မင်္ဂလာပွဲသို့ တက်ရောက်၍ ကောင်းချီးပေးသော ဧည့်သည်တော်အားလုံးကို အထူးကျေးဇူးတင်ရှိပါသည်။").map(t=>`<p>${t}</p>`).join("")+`<p class="big" style="margin-top:12px">${C.groom} &amp; ${C.bride}</p>`]
+];
+let items=[];
+function build(){
+ const ph=P();
+ if(ph[0]){$("cv").style.setProperty("--cvbg",`url("${ph[0]}")`);$("lb").style.backgroundImage=`url("${ph[0]}")`}
+ items=TR.filter(t=>!t[2]||t[2]());
+ $("tl").innerHTML=`<h2>TRACKLIST</h2>`+items.map((t,i)=>`<div class="tr" data-i="${i}"><button class="th"><b>${String(i+1).padStart(2,"0")}</b><span>${t[0]()||""}</span><i>▶</i></button><div class="tb"></div></div>`).join("");
+ np();
+}
+$("tl").onclick=e=>{const h=e.target.closest(".th");if(!h)return;const tr=h.parentNode,was=tr.classList.contains("open");
+ document.querySelectorAll(".tr.open").forEach(r=>{r.classList.remove("open");r.querySelector(".tb").innerHTML="";});
+ resume();
+ if(was)return;
+ const b=tr.querySelector(".tb");b.innerHTML=items[tr.dataset.i][1]();tr.classList.add("open");
+ b.querySelectorAll("video").forEach(v=>{v.onplay=()=>aud.pause();v.onpause=v.onended=resume});
+ setTimeout(()=>tr.scrollIntoView({behavior:"smooth",block:"nearest"}),60)};
+MEDIA.ready.then(build);
+</script>
+</body>
+</html>

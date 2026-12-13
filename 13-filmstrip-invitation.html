@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!--
+=====================================================================
+GUIDE: 13-filmstrip-invitation.html  (Film strip style)
+Idea: a dark cinema screen with a play button. Tap it and a film strip appears; guests swipe sideways frame by frame.
+Photos are mixed in between text frames (date, place, parents, notes, video, phone, gift, thanks).
+Uses the SAME data-07.js and media.js (keep in same folder). Optional fields: groomParents, brideParents, thanks.
+Frame order: search "GUIDE: FRAMES". Colours: search "GUIDE: COLOURS".
+=====================================================================
+-->
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<title>မင်္ဂလာဆောင်ဖိတ်စာ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;700&family=Noto+Serif+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* GUIDE: COLOURS - amber = film accent, film = strip colour */
+:root{--amber:#e9b44c;--film:#241a12;--ink:#f3e6c8;--f:'Noto Sans Myanmar',system-ui,sans-serif;--s:'Noto Serif Myanmar','Noto Sans Myanmar',Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0705;color:var(--ink);font-family:var(--f);line-height:1.8;overflow:hidden}
+/* intro */
+#in{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;background:radial-gradient(circle at 50% 40%,#2b1d12,#0b0705 70%);transition:opacity .6s}
+#in.gone{opacity:0;pointer-events:none}
+#in small{letter-spacing:.3em;font-size:12px;color:var(--amber)}#in h1{font:700 32px/1.5 var(--s);margin:0}#in h1 i{display:block;font:italic 400 22px Georgia,serif;color:var(--amber)}
+#go{width:96px;height:96px;border-radius:50%;border:3px solid var(--amber);background:none;color:var(--amber);font-size:38px;cursor:pointer;margin-top:10px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 30px rgba(233,180,76,.4)}}
+#in p{margin:0;font-size:14px;color:#b9a67e}
+/* strip */
+#st{position:fixed;inset:0;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:0 calc(50vw - min(39vw,170px));opacity:0;transition:opacity 1s .3s;scrollbar-width:none}
+#st::-webkit-scrollbar{display:none}body.on #st{opacity:1}
+.fr{flex:0 0 min(78vw,340px);height:min(74svh,580px);scroll-snap-align:center;position:relative;background:var(--film);padding:34px 14px;border-inline:5px solid #0b0705;display:flex;flex-direction:column}
+.fr::before,.fr::after{content:'';position:absolute;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#e9dcb8 0 9px,transparent 9px 21px);opacity:.85;-webkit-mask:linear-gradient(#000,#000);}
+.fr::before{top:10px}.fr::after{bottom:10px}
+.no{position:absolute;top:26px;left:16px;font:600 11px monospace;color:var(--amber);z-index:2;text-shadow:0 1px 4px #000}
+.cnt{flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:14px 6px;border:1px solid rgba(233,180,76,.35)}
+.ph{padding:0}.ph img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.12) contrast(1.05)}
+.cnt h2{font:700 22px/1.6 var(--s);color:var(--amber);margin:0 0 8px}
+.big{font:600 21px/1.6 var(--s)}p{margin:5px 0}
+.par{margin:6px 0 12px}.par small{display:block;font-size:12px;color:#b9a67e}.par b{display:block;font:600 19px/1.7 var(--s)}
+.ev{margin:8px 0}.ev b{display:block;font:600 18px var(--s);color:var(--amber)}.ev span{color:#cdbd98}
+.btn{align-self:center;margin-top:10px;padding:10px 26px;border-radius:999px;border:1px solid var(--amber);background:none;color:var(--amber);font:500 16px var(--f);text-decoration:none;cursor:pointer}
+video{width:100%;max-height:100%;border-radius:6px;background:#000}.cd{padding:14px;border:1px dashed var(--amber)}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;text-decoration:none;color:inherit;border:1px solid rgba(233,180,76,.45);border-radius:10px;padding:8px 12px;margin:7px 0}
+.ct small{display:block;color:#b9a67e;font-size:13px}.ct span+span{flex:none;background:var(--amber);color:#2a1a08;border-radius:999px;padding:4px 14px;font-size:14px}
+.qr{background:#fff;color:#333;border-radius:8px;padding:12px}.qr img{width:180px;max-width:100%;display:block;margin:0 auto 6px}
+#ct{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;font:600 13px monospace;letter-spacing:.2em;color:var(--amber);opacity:0;transition:opacity 1s .6s;pointer-events:none}body.on #ct{opacity:1}
+#sw{position:fixed;left:0;right:0;top:calc(18px + env(safe-area-inset-top));text-align:center;font-size:13px;color:#b9a67e;opacity:0;transition:opacity 1s .6s;pointer-events:none}body.on #sw{opacity:1}
+</style>
+</head>
+<body>
+<audio id="aud" loop></audio>
+<div id="in"><small id="ey"></small><h1 id="nm"></h1><button id="go" aria-label="Play">▶</button><p id="ip"></p></div>
+<div id="sw"></div>
+<div id="st"></div>
+<div id="ct"></div>
+<script src="data-07.js"></script>
+<script src="media.js"></script>
+<script>if(typeof C==="undefined")document.body.innerHTML="<p style='padding:30px;font:16px sans-serif'>data-07.js not found. Keep it in the same folder as this HTML file.</p>"</script>
+<script>
+const $=id=>document.getElementById(id),T=C.t||{},tel=p=>"tel:"+String(p).replace(/[^\d+]/g,"");
+const mapUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(C.mapQ);
+const par=(l,v)=>v?`<div class="par"><small>${l}</small><b>${v}</b></div>`:"";
+const aud=$("aud");aud.src=C.music;aud.volume=.6;let on=false;
+const resume=()=>{if(on)aud.play().catch(()=>{})};
+document.addEventListener("visibilitychange",()=>{if(on)document.hidden?aud.pause():aud.play().catch(()=>{})});
+document.title=C.groom+" & "+C.bride;
+$("ey").textContent=T.inv||"";$("nm").innerHTML=`${C.groom}<i>&amp;</i>${C.bride}`;$("ip").textContent=T.tap||"ဖွင့်ရန် နှိပ်ပါ";
+$("sw").textContent="← "+(T.swipe||"ဘေးသို့ ဆွဲကြည့်ပါ")+" →";
+const tx=(h,t)=>`<div class="cnt">${t?`<h2>${t}</h2>`:""}${h}</div>`;
+function build(){
+ const P=[...(MEDIA.photos||[])];
+ /* GUIDE: FRAMES - one entry per text frame; photos are slipped in after each. Delete a line to remove a frame. */
+ const F=[
+  tx(`<div class="big">${C.dateText}</div>`,T.inv||""),
+  tx((C.events||[]).map(e=>`<div class="ev"><b>${e.t}</b><span>${e.tm}</span></div>`).join("")+`<p>${C.timeText||""}</p>`,T.dateL||""),
+  tx(`<p><b>${C.venue}</b></p><p>${C.addr}</p><a class="btn" target="_blank" rel="noopener" href="${mapUrl}">${T.openMaps||"Maps"}</a>`,T.placeL||"")
+ ];
+ if(C.groomParents||C.brideParents)F.push(tx(par(T.groomPL||"သတို့သား၏ မိဘများ",C.groomParents)+par(T.bridePL||"သတို့သမီး၏ မိဘများ",C.brideParents),""));
+ if((C.notes&&C.notes.length)||C.dress)F.push(tx((C.notes||[]).map(n=>`<p>${n}</p>`).join("")+(C.dress?`<p><b>${T.dressL}:</b> ${C.dress}</p>`:""),T.dressL||""));
+ if(C.video)F.push(tx(`<video controls playsinline preload="auto" src="${C.video}#t=0.1" onerror="this.outerHTML='<div class=cd>${T.noVideo||""}</div>'"></video>`,T.video||""));
+ if(C.contacts&&C.contacts.length)F.push(tx(C.contacts.map(a=>`<a class="ct" href="${tel(a.p)}"><span><b>${a.n}</b><small>${a.p}</small></span><span>${T.call||"Call"}</span></a>`).join(""),T.phone||""));
+ if(C.gift)F.push(tx(`<div class="qr">${MEDIA.qr?`<img src="${MEDIA.qr}" alt="QR">`:""}<b>${C.gift.name}</b><br>${C.gift.acc}</div>`,T.wallet||""));
+ const th=tx([].concat(C.thanks||"ကျွန်ုပ်တို့၏ မင်္ဂလာပွဲသို့ တက်ရောက်၍ ကောင်းချီးပေးသော ဧည့်သည်တော်အားလုံးကို အထူးကျေးဇူးတင်ရှိပါသည်။").map(t=>`<p>${t}</p>`).join("")+`<p class="big" style="margin-top:14px">${C.groom} &amp; ${C.bride}</p>`,T.thanksT||"ကျေးဇူးတင်ရှိပါသည်");
+ const ph=()=>P.length?`<div class="cnt ph"><img src="${P.shift()}" alt="" onerror="this.parentNode.remove()"></div>`:"";
+ const seq=[ph()];F.forEach(f=>{seq.push(f,ph())});while(P.length)seq.push(ph());seq.push(th);
+ const fr=seq.filter(Boolean);
+ $("st").innerHTML=fr.map((h,i)=>`<div class="fr"><span class="no">▶ ${String(i+1).padStart(2,"0")}</span>${h}</div>`).join("");
+ const n=fr.length,fs=[...document.querySelectorAll(".fr")];
+ $("ct").textContent=`01 / ${String(n).padStart(2,"0")}`;
+ $("st").onscroll=()=>{const c=$("st").scrollLeft+innerWidth/2;let b=0,d=1e9;fs.forEach((f,i)=>{const m=Math.abs(f.offsetLeft+f.offsetWidth/2-c);if(m<d){d=m;b=i}});$("ct").textContent=`${String(b+1).padStart(2,"0")} / ${String(n).padStart(2,"0")}`};
+ document.querySelectorAll("video").forEach(v=>{v.onplay=()=>aud.pause();v.onpause=v.onended=resume});
+}
+/* GUIDE: START - tapping play hides the intro, starts the music and shows the strip */
+$("go").onclick=()=>{$("in").classList.add("gone");document.body.classList.add("on");aud.play().then(()=>{on=true}).catch(()=>{})};
+MEDIA.ready.then(build);
+</script>
+</body>
+</html>

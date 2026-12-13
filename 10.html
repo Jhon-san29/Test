@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!--
+=====================================================================
+GUIDE: 10-story-invitation.html  (Instagram Story style)
+Idea: guests see a story-ring avatar, tap it, and the invitation plays as auto-advancing story slides.
+Tap right = next, tap left = back, press and hold = pause. The speaker button (top right) mutes the music.
+Uses the SAME data-07.js and media.js as the other pages. Keep this file in the same folder. Edit details in data-07.js only.
+Optional data-07.js fields:  groomParents, brideParents, thanks  (see earlier message).
+Slide time: search "GUIDE: TIMING". Colours: search "GUIDE: COLOURS".
+=====================================================================
+-->
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<title>မင်္ဂလာဆောင်ဖိတ်စာ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;700&family=Noto+Serif+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* GUIDE: COLOURS - ring = story ring colours, rose = slide backgrounds when there is no photo */
+:root{--ring:linear-gradient(45deg,#fcb045,#fd1d1d,#833ab4);--f:'Noto Sans Myanmar',system-ui,sans-serif;--s:'Noto Serif Myanmar','Noto Sans Myanmar',Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:var(--f);overflow:hidden}
+/* ---------- intro (story ring) ---------- */
+#intro{position:fixed;inset:0;z-index:30;background:#0b0b0d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;transition:opacity .5s}
+#intro.gone{opacity:0;pointer-events:none}
+.ring{width:170px;height:170px;border-radius:50%;padding:6px;background:var(--ring);border:0;cursor:pointer;animation:pulse 2s ease-in-out infinite}
+.ring span{display:block;width:100%;height:100%;border-radius:50%;border:5px solid #0b0b0d;background:#3a1f2a center/cover;display:grid;place-items:center}
+.ring svg{width:56px;fill:#f7c6d0}
+@keyframes pulse{50%{transform:scale(1.06)}}
+#intro b{font:600 22px/1.6 var(--s)}#intro small{font-size:13px;letter-spacing:.2em;color:#d9a7b5}
+#intro .hint{font-size:14px;color:#aaa;animation:fade 2s infinite alternate}
+@keyframes fade{to{opacity:.35}}
+/* ---------- story viewer ---------- */
+#sv{position:fixed;top:0;bottom:0;left:50%;width:min(100vw,calc(100svh*9/16));transform:translateX(-50%) scale(.96);opacity:0;pointer-events:none;overflow:hidden;background:#111;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:opacity .5s,transform .5s}
+#sv.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.sl{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:110px 28px 70px;background:center/cover;opacity:0;transition:opacity .45s;line-height:1.8}
+.sl.on{opacity:1;z-index:1}
+.sl::before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.35) 50%,rgba(0,0,0,.6))}
+.sl.plain::before{background:linear-gradient(rgba(0,0,0,.35),transparent 25%,transparent 75%,rgba(0,0,0,.35))}
+.sl>*{position:relative;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.sl small{font-size:13px;letter-spacing:.25em;color:#ffd9e2}
+.sl h1{font:700 38px/1.5 var(--s);margin:6px 0}.sl h1 i{display:block;font:italic 400 24px Georgia,serif;color:#ffd9e2}
+.sl h2{font:700 25px/1.6 var(--s);margin:0 0 12px}
+.sl .big{font:600 22px/1.6 var(--s)}.sl p{margin:5px 0}
+.sl .par{margin:10px 0 18px}.sl .par b{display:block;font:600 20px/1.7 var(--s)}
+.sl .ev{margin:10px 0}.sl .ev b{display:block;font-size:19px}.sl .ev span{opacity:.85}
+.btn{display:inline-block;margin-top:14px;padding:11px 26px;border-radius:999px;border:0;background:#fff;color:#7d1f2e;font:600 16px var(--f);text-decoration:none;cursor:pointer;text-shadow:none}
+.btn.o{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.6)}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;text-decoration:none;color:#fff;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);border-radius:16px;padding:10px 16px;margin:7px 0;text-shadow:none}
+.ct small{display:block;letter-spacing:0;color:#eee;font-size:13px}.ct span+span{flex:none;background:#fff;color:#7d1f2e;border-radius:999px;padding:6px 16px;font-size:14px}
+.qr{background:#fff;border-radius:16px;padding:14px;color:#333;text-shadow:none}.qr img{width:200px;max-width:100%;display:block;margin:0 auto 8px}
+video{width:100%;max-height:60%;object-fit:contain;border-radius:14px;background:#000}.cd{padding:16px;border-radius:14px;background:rgba(255,255,255,.16)}
+/* header */
+#hd{position:absolute;top:0;left:0;right:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+#bars{display:flex;gap:4px}.pb{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}.pb i{display:block;height:100%;width:0;background:#fff}
+.who{display:flex;align-items:center;gap:10px;margin-top:12px;font:600 15px var(--f);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.av{width:34px;height:34px;border-radius:50%;padding:2px;background:var(--ring)}.av span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#3a1f2a center/cover;border:2px solid #111}.av svg{width:14px;fill:#f7c6d0}
+.who small{opacity:.8;font-weight:400;margin-left:2px}
+#mu{margin-left:auto;pointer-events:auto;border:0;background:rgba(0,0,0,.35);color:#fff;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<audio id="aud" loop></audio>
+<div id="intro">
+ <button class="ring" id="ring" aria-label="Open invitation"><span id="iav"><svg viewBox="0 0 24 24"><path d="M12 21C5 15.5 2 12 2 8.5A5 5 0 0 1 12 6a5 5 0 0 1 10 2.5C22 12 19 15.5 12 21z"/></svg></span></button>
+ <b id="inm"></b><small id="iinv"></small>
+ <div class="hint" id="ih"></div>
+</div>
+<div id="sv">
+ <div id="hd"><div id="bars"></div><div class="who"><div class="av"><span id="hav"></span></div><div id="hnm"></div><button id="mu" aria-label="Sound">🔊</button></div></div>
+ <div id="slides"></div>
+</div>
+<script src="data-07.js"></script>
+<script src="media.js"></script>
+<script>if(typeof C==="undefined")document.body.innerHTML="<p style='padding:30px;font:16px sans-serif'>data-07.js not found. Keep it in the same folder as this HTML file.</p>"</script>
+<script>
+const $=id=>document.getElementById(id),T=C.t||{};
+const tel=p=>"tel:"+String(p).replace(/[^\d+]/g,"");
+const names=C.groom+" & "+C.bride;
+document.title=names;
+$("inm").textContent=names;$("iinv").textContent=T.inv||"";$("hnm").innerHTML=names;
+$("ih").textContent=T.tap||"ဖိတ်စာကြည့်ရန် ပုံကို နှိပ်ပါ";
+const HEART='<svg viewBox="0 0 24 24"><path d="M12 21C5 15.5 2 12 2 8.5A5 5 0 0 1 12 6a5 5 0 0 1 10 2.5C22 12 19 15.5 12 21z"/></svg>';
+/* GUIDE: SLIDES - each push() below is one story slide. Remove a push() to remove that slide. d = seconds on screen x 1000 */
+const GR=["linear-gradient(160deg,#5e0f1b,#c2475f)","linear-gradient(160deg,#3b1f3f,#b5527a)","linear-gradient(160deg,#6b2d1f,#d98a5f)","linear-gradient(160deg,#1f2f4a,#7a5fa5)"];
+let S=[],cur=-1,el=0,hold=false,mute=false,on=false;
+const par=(l,v)=>v?`<div class="par"><small>${l}</small><b>${v}</b></div>`:"";
+function build(){
+ const P=MEDIA.photos||[],mapUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(C.mapQ);
+ const add=(h,d,o={})=>S.push({h,d,bg:P.length?`url("${P[S.length%P.length]}")`:GR[S.length%GR.length],...o});
+ add(`<small>${T.inv||""}</small><h1>${C.groom}<i>&amp;</i>${C.bride}</h1><p class="big">${C.dateText}</p>`,5000);
+ if(C.groomParents||C.brideParents)add(par(T.groomPL||"သတို့သား၏ မိဘများ",C.groomParents)+par(T.bridePL||"သတို့သမီး၏ မိဘများ",C.brideParents),5500);
+ add(`<h2>${T.dateL||""}</h2>`+(C.events||[]).map(e=>`<div class="ev"><b>${e.t}</b><span>${e.tm}</span></div>`).join("")+`<p>${C.timeText||""}</p>`,6500);
+ add(`<h2>${T.placeL||""}</h2><p><b>${C.venue}</b></p><p>${C.addr}</p><a class="btn" target="_blank" rel="noopener" href="${mapUrl}">${T.openMaps||"Maps"}</a>`,7000);
+ if((C.notes&&C.notes.length)||C.dress)add((C.notes||[]).map(n=>`<p>${n}</p>`).join("")+(C.dress?`<p><b>${T.dressL}:</b> ${C.dress}</p>`:""),7000);
+ P.slice(1,5).forEach(p=>S.push({h:"",d:4000,bg:`url("${p}")`,plain:1}));
+ if(C.video)add(`<video controls playsinline preload="auto" src="${C.video}#t=0.1" onerror="this.outerHTML='<div class=cd>${T.noVideo||""}</div>'"></video>`,0,{wait:1,v:1});
+ if(C.contacts&&C.contacts.length)add(`<h2>${T.phone||""}</h2>`+C.contacts.map(a=>`<a class="ct" href="${tel(a.p)}"><span><b>${a.n}</b><small>${a.p}</small></span><span>${T.call||"Call"}</span></a>`).join(""),6000);
+ if(C.gift)add(`<h2>${T.wallet||""}</h2><div class="qr">${MEDIA.qr?`<img src="${MEDIA.qr}" alt="QR">`:""}<b>${C.gift.name}</b><br>${C.gift.acc}</div>`,7000);
+ add(`<h2>${T.thanksT||"ကျေးဇူးတင်ရှိပါသည်"}</h2>`+[].concat(C.thanks||"ကျွန်ုပ်တို့၏ မင်္ဂလာပွဲသို့ တက်ရောက်၍ ကောင်းချီးပေးသော ဧည့်သည်တော်အားလုံးကို အထူးကျေးဇူးတင်ရှိပါသည်။").map(t=>`<p>${t}</p>`).join("")+`<p class="big" style="margin-top:18px">${C.groom} &amp; ${C.bride}</p><button class="btn o" id="rp" type="button">↻</button>`,9000);
+ $("slides").innerHTML=S.map(s=>`<section class="sl${s.plain?" plain":""}">${s.h}</section>`).join("");
+ document.querySelectorAll(".sl").forEach((n,k)=>n.style.backgroundImage=S[k].bg);
+ $("bars").innerHTML=S.map(()=>'<div class="pb"><i></i></div>').join("");
+ $("rp").onclick=()=>go(0);
+ document.querySelectorAll("video").forEach(v=>{v.onplay=()=>aud.pause();const rs=()=>{if(on&&!mute)aud.play().catch(()=>{})};v.onpause=rs;v.onended=()=>{rs();fill(cur,100);go(cur+1)}});
+ if(P[0]){$("iav").style.backgroundImage=$("hav").style.backgroundImage=`url("${P[0]}")`;$("iav").innerHTML=""}else $("hav").innerHTML=HEART;
+}
+const fill=(i,w)=>{const b=document.querySelectorAll(".pb i")[i];if(b)b.style.width=w+"%"};
+function go(i){if(i<0)i=0;if(i>=S.length)return;cur=i;el=0;
+ document.querySelectorAll(".sl").forEach((n,k)=>n.classList.toggle("on",k===i));
+ S.forEach((_,k)=>fill(k,k<i?100:0))}
+/* GUIDE: TIMING - the clock ticks every 50ms; it stops while pressed, hidden, or a video slide waits */
+setInterval(()=>{if(cur<0||hold||document.hidden||S[cur].wait||cur===S.length-1)return;el+=50;fill(cur,Math.min(100,el/S[cur].d*100));if(el>=S[cur].d)go(cur+1)},50);
+/* tap zones: left 30% back, right next, press and hold pauses */
+const sv=$("sv");let pt=0,ph;
+sv.onpointerdown=e=>{if(e.target.closest("a,button,video"))return;pt=Date.now();ph=setTimeout(()=>hold=true,220)};
+sv.onpointerup=e=>{clearTimeout(ph);if(!pt)return;const was=hold,quick=Date.now()-pt<220;hold=false;pt=0;if(was||!quick)return;const r=sv.getBoundingClientRect();e.clientX-r.left<r.width*.3?go(cur-1):go(cur+1)};
+sv.onpointercancel=()=>{clearTimeout(ph);hold=false;pt=0};
+/* music: starts on first tap; speaker button mutes */
+const aud=$("aud");aud.src=C.music;aud.volume=.6;
+document.addEventListener("visibilitychange",()=>{if(!on||mute)return;document.hidden?aud.pause():aud.play().catch(()=>{})});
+$("mu").onclick=()=>{mute=!mute;aud.muted=mute;$("mu").textContent=mute?"🔇":"🔊"};
+$("ring").onclick=()=>{if(!S.length)return;$("intro").classList.add("gone");sv.classList.add("on");aud.play().then(()=>{on=true}).catch(()=>{});go(0)};
+MEDIA.ready.then(build);
+</script>
+</body>
+</html>
