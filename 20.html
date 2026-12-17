@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="my"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>မင်္ဂလာဆောင်ဖိတ်စာ</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;700&family=Noto+Serif+Myanmar:wght@600&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet"><style>:root{--bg:#f7f5f0;--fg:#161616;--ac:#8a6d3b;--line:#d8d2c6;--r:0}*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Noto Sans Myanmar',sans-serif;background:var(--bg);color:var(--fg);line-height:1.7}
+main{height:100vh;height:100dvh;max-width:440px;margin:auto;display:flex;flex-direction:column;text-align:center;position:relative;padding:max(2vh,env(safe-area-inset-top)) 22px max(1.6vh,env(safe-area-inset-bottom));gap:1.1vh;font-size:clamp(10.5px,1.75vh,15px)}
+.ph{flex:1 1 0;min-height:0;background:var(--line) center 30%/cover}
+.k{letter-spacing:.14em;color:var(--ac);font-size:.9em}
+h1{font-family:'Noto Serif Myanmar',serif;font-size:clamp(17px,3.5vh,30px);font-weight:600;line-height:1.7}
+h1 i{display:inline-block;font:italic 1.1em 'Cormorant Garamond',serif;color:var(--ac);margin:0 8px}
+.par{font-size:.85em;opacity:.75}
+.big{display:flex;justify-content:center;align-items:center;gap:14px}
+.big b{font:500 clamp(30px,6vh,54px)/1 'Cormorant Garamond',serif;color:var(--ac);border-inline:1px solid var(--line);padding:0 14px}
+.big span{flex:1;font-size:.9em}
+nav{display:flex;gap:8px}
+nav button,nav a{flex:1;font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:var(--r);padding:.55em 2px;text-decoration:none;cursor:pointer}
+.th{font-size:.8em;opacity:.7}
+dialog{margin:auto;width:min(92vw,400px);max-height:86dvh;overflow:auto;border:0;border-radius:18px;padding:18px;text-align:center;font:14px/1.8 'Noto Sans Myanmar',sans-serif;background:#fff;color:#222}
+dialog::backdrop{background:#000a}
+dialog img,dialog video{max-width:100%;max-height:60dvh;border-radius:10px;display:block;margin:0 auto 10px}
+dialog a{display:block;color:inherit;padding:8px;border-bottom:1px solid #eee}
+main>.k{order:-2;border-block:1px solid var(--fg);padding:.3em}.ph{order:-1;margin:0 -8px}h1{text-align:left}.par,.th{text-align:left}</style></head><body><main><div class="ph" id="ph"></div><p class="k" id="inv"></p><p class="par" id="par"></p><h1 id="nm"></h1><div class="big" id="dt"></div><p id="vn"></p><nav id="nv"></nav><p class="th" id="th"></p></main><dialog id="d"></dialog><audio id="au" loop></audio>
+<script src="data-07.js"></script><script src="media.js"></script><script>
+const $=i=>document.getElementById(i),T=C.t,d=new Date(C.date),au=$("au");
+$("inv").textContent=T.inv;
+$("par").innerHTML=[C.groomParents,C.brideParents].filter(Boolean).join("<br>");
+$("nm").innerHTML=C.groom+"<i>&amp;</i>"+C.bride;
+$("dt").innerHTML=`<span>${C.mon?C.mon[d.getMonth()]:""}<br>${d.getFullYear()}</span><b>${d.getDate()}</b><span>${C.timeText}</span>`;
+$("vn").innerHTML=`<b>${C.venue}</b><br>${C.addr}${C.dress?`<br><small>${T.dressL} - ${C.dress}</small>`:""}`;
+$("th").textContent=C.thanks||"";
+au.src=C.music;au.volume=.6;addEventListener("click",()=>au.play().catch(()=>{}),{once:true});
+const d_=$("d"),open=h=>{d_.innerHTML=h+`<form method="dialog"><button style="margin-top:12px;padding:6px 24px">${T.close}</button></form>`;d_.showModal()};
+d_.onclose=()=>{d_.innerHTML="";au.play().catch(()=>{})};
+const btn=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;$("nv").appendChild(b)};
+MEDIA.ready.then(()=>{const P=MEDIA.photos;
+if(P[0])$("ph").style.backgroundImage=`url("${P[0]}")`;
+if(P.length)btn(T.photos,()=>open(P.map(p=>`<img src="${p}" alt="">`).join("")));
+if(C.video)btn(T.video,()=>{au.pause();open(`<video controls playsinline autoplay src="${C.video}"></video>`)});
+const a=document.createElement("a");a.textContent=T.map;a.target="_blank";a.rel="noopener";a.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(C.mapQ);$("nv").appendChild(a);
+if(MEDIA.qr)btn("လက်ဆောင်",()=>open(`<h3>${C.gift.title}</h3><img src="${MEDIA.qr}" alt="QR"><p><b>${C.gift.name}</b><br>${C.gift.acc}<br>${C.gift.note||""}</p>`));
+if(C.contacts&&C.contacts.length)btn(T.phone,()=>open(C.contacts.map(c=>`<a href="tel:${c.p}">${c.n}<br>${c.p}</a>`).join("")));
+});
+</script></body></html>
